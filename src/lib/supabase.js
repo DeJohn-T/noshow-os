@@ -13,6 +13,17 @@ export async function signInWithGoogle() {
   if (error) throw error
 }
 
+// Google sign-in needs a Google Cloud project, and that account is shut off. Supabase can email a sign-in
+// link instead, for free. shouldCreateUser: false means only an email that already has an account gets a
+// link, so a typo can't make a new, empty account. The same email as the old Google sign-in opens the same contacts.
+export async function sendSignInLink(email) {
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: window.location.origin, shouldCreateUser: false },
+  })
+  if (error) throw error
+}
+
 export async function fetchUserData(userId) {
   const { data, error } = await supabase
     .from('user_data')
